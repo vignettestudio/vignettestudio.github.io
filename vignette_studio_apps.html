@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vignette Studio — Apps</title>
+  <meta name="description" content="BlockBomb, Blurby, Linky, and Retro Avenue by Vignette Studio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05070c;
+      --surface: rgba(15, 19, 29, 0.72);
+      --surface-elevated: rgba(20, 25, 38, 0.92);
+      --border: rgba(255, 255, 255, 0.085);
+      --border-soft: rgba(255, 255, 255, 0.055);
+      --text: #f5f7fb;
+      --text-sub: #98a2b3;
+      --text-muted: #667085;
+      --max-w: 1000px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Noto Sans KR", "Noto Sans JP", "Noto Sans TC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(980px 460px at 22% -10%, rgba(56, 189, 248, 0.11), transparent 62%),
+        radial-gradient(860px 420px at 80% -6%, rgba(167, 139, 250, 0.09), transparent 60%),
+        radial-gradient(640px 320px at 52% 18%, rgba(244, 114, 182, 0.05), transparent 68%),
+        var(--bg);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle architectural grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 88% 60% at 50% 14%, #000 12%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 88% 60% at 50% 14%, #000 12%, transparent 100%);
+      z-index: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Minimal Topbar */
+    .topbar {
+      padding: 28px 0 12px;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .studio-brand {
+      display: inline-flex;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #eef2f7;
+      white-space: nowrap;
+    }
+
+    /* Single Compact Language Chip Trigger */
+    .lang-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px 0 11px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+      white-space: nowrap;
+    }
+
+    .lang-trigger:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .lang-trigger svg.chevron {
+      opacity: 0.65;
+      transition: transform 0.22s var(--ease);
+    }
+
+    .lang-trigger[aria-expanded="true"] svg.chevron {
+      transform: rotate(180deg);
+    }
+
+    [data-i18n] {
+      transition: opacity 0.14s ease;
+    }
+
+    body.lang-switching [data-i18n] {
+      opacity: 0.2;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: 52px 0 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Refined Editorial Hero */
+    .hero {
+      max-width: 720px;
+      margin-bottom: 42px;
+      position: relative;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 4.7vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.18;
+      word-break: keep-all;
+      color: #f8fafc;
+    }
+
+    .hero-title-accent {
+      display: block;
+      background: linear-gradient(100deg, #f8fafc 0%, #bae6fd 48%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin-top: 16px;
+      font-size: clamp(14.5px, 1.5vw, 16px);
+      font-weight: 400;
+      color: #9aa5b5;
+      line-height: 1.7;
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+      max-width: 540px;
+    }
+
+    .hero-divider {
+      height: 1px;
+      margin-bottom: 28px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 60%, transparent 100%);
+    }
+
+    /* Balanced 2x2 App Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .app-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 242px;
+      padding: 26px 26px 22px;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.055),
+        0 18px 42px -24px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+      transition: transform 0.26s var(--ease), border-color 0.26s var(--ease), background 0.26s var(--ease);
+    }
+
+    .app-card:hover {
+      transform: translateY(-3px);
+      background: rgba(19, 24, 36, 0.82);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .app-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .app-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+    }
+
+    .app-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .app-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-name {
+      font-size: 19.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .app-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .web-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+    }
+
+    .web-link:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .web-link svg {
+      opacity: 0.7;
+      transition: transform 0.2s var(--ease), opacity 0.2s ease;
+    }
+
+    .web-link:hover svg {
+      opacity: 1;
+      transform: translate(1px, -1px);
+    }
+
+    .app-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.68;
+      word-break: keep-all;
+      position: relative;
+      z-index: 1;
+      flex: 1;
+    }
+
+    /* Bottom Action Buttons */
+    .card-actions {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .store-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      font-weight: 600;
+      color: #dbe3ee;
+      white-space: nowrap;
+      transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+
+    .store-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .store-btn svg {
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .store-btn.is-disabled,
+    .store-btn:disabled {
+      opacity: 0.34;
+      cursor: default;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.025);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+    }
+
+    .store-btn .dev-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: #94a3b8;
+      padding-left: 4px;
+      margin-left: 2px;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      letter-spacing: -0.01em;
+    }
+
+    /* Minimal Footer */
+    .footer {
+      padding: 22px 0 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .contact-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .contact-email {
+      color: #cbd5e1;
+      font-weight: 500;
+      transition: color 0.18s ease;
+    }
+
+    .contact-email:hover {
+      color: #ffffff;
+    }
+
+    .copy-chip {
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .copy-chip:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Language Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 8, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s var(--ease);
+      z-index: 90;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .sheet-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lang-sheet {
+      width: 100%;
+      max-width: 440px;
+      padding: 14px 20px 22px;
+      border-radius: 26px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transform: translateY(28px) scale(0.98);
+      transition: transform 0.26s var(--ease);
+    }
+
+    .sheet-backdrop.is-open .lang-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.01em;
+    }
+
+    .sheet-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      display: grid;
+      place-items: center;
+      color: var(--text-sub);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .sheet-close:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sheet-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .sheet-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .sheet-chip.is-active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #ffffff;
+    }
+
+    .sheet-chip .chip-code {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .sheet-chip.is-active .chip-code {
+      color: #7dd3fc;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(14px);
+      padding: 9px 18px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+      z-index: 120;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 780px) {
+      .container {
+        padding: 0 18px;
+      }
+      main {
+        padding: 28px 0 42px;
+      }
+      .hero {
+        margin-bottom: 28px;
+      }
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+      .app-card {
+        min-height: auto;
+        padding: 22px 20px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="studio-brand">Vignette Studio</div>
+
+      <button type="button" id="langTrigger" class="lang-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="langSheetBackdrop">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3.6 9h16.8M3.6 15h16.8" />
+          <path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
+        </svg>
+        <span id="langTriggerLabel">한국어</span>
+        <svg class="chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 class="hero-title">
+        <span data-i18n="heroLine1">작은 아이디어에서,</span>
+        <span class="hero-title-accent" data-i18n="heroLine2">화면 안까지.</span>
+      </h1>
+      <p class="hero-sub" data-i18n="heroSub">
+        상상에서 시작하고 실제로 만드는 도전을 즐깁니다.
+      </p>
+    </section>
+
+    <div class="hero-divider" aria-hidden="true"></div>
+
+    <section class="apps-grid" aria-label="Applications">
+      <!-- 01. BlockBomb -->
+      <article class="app-card">
+        <div class="card-top">
+          <div class="app-identity">
+            <div class="app-icon" aria-hidden="true">
+              <img src="data:image/webp;base64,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" alt="BlockBomb icon" width="54" height="54" />
+            </div>
+            <div class="app-title-group">
+              <h2 class="app-name" data-i18n="bbName">BlockBomb</h2>
+              <span class="app-sub" data-i18n="bbCat">전략 블록 폭발 퍼즐</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="app-desc" data-i18n="bbDesc">
+          체스보드 위에서 펼쳐지는 전략적인 폭발! 블록을 배치하고 콤보를 터뜨려 최고 점수에 도전하세요.
+        </p>
+
+        <div class="card-actions">
+          <button type="button" class="store-btn" data-pending-key="toastStorePending">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.6 2.7a1 1 0 0 0-.6.9v16.8a1 1 0 0 0 .6.9l9.7-9.3L3.6 2.7zm11.1 10.6L17.9 10l-11-6.2 7.8 9.5zm0 1.4-7.8 9.5 11-6.2-3.2-3.3zm4.5-2.6L21.3 11a1.1 1.1 0 0 1 0 2l-2.1 1.2-2.6-2.2 2.6-2.2z" />
+            </svg>
+            <span>Google Play</span>
+          </button>
+          <button type="button" class="store-btn is-disabled" disabled aria-disabled="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.37 12.63c-.02-2.1 1.72-3.12 1.8-3.17-.99-1.44-2.52-1.64-3.06-1.66-1.3-.13-2.54.77-3.2.77-.66 0-1.68-.75-2.77-.73-1.42.02-2.74.83-3.47 2.11-1.48 2.57-.38 6.37 1.06 8.45.7 1.02 1.54 2.16 2.65 2.12 1.06-.04 1.46-.68 2.75-.68 1.28 0 1.65.68 2.77.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.23-.86-2.25-3.43zM14.27 6.38c.58-.71.98-1.69.87-2.67-.84.03-1.86.56-2.46 1.27-.54.62-1.01 1.62-.89 2.58.94.07 1.9-.48 2.48-1.18z" />
+            </svg>
+            <span>App Store</span>
+            <span class="dev-tag" data-i18n="inDev">개발 중</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 02. Blurby -->
+      <article class="app-card">
+        <div class="card-top">
+          <div class="app-identity">
+            <div class="app-icon" aria-hidden="true">
+              <img src="data:image/webp;base64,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" alt="Blurby icon" width="54" height="54" />
+            </div>
+            <div class="app-title-group">
+              <h2 class="app-name" data-i18n="blName">Blurby</h2>
+              <span class="app-sub" data-i18n="blCat">블러 일상 기록 &amp; 프라이빗 포토카드</span>
+            </div>
+          </div>
+          <a href="https://blurby.web.app/" target="_blank" rel="noopener noreferrer" class="web-link">
+            <span data-i18n="webPage">웹</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </a>
+        </div>
+
+        <p class="app-desc" data-i18n="blDesc">
+          경계를 허물고 당신 곁에, 블러 에디터와 플립·포토카드로 여운을 남기는 프라이빗 일상 기록 SNS
+        </p>
+
+        <div class="card-actions">
+          <button type="button" class="store-btn" data-pending-key="toastStorePending">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.6 2.7a1 1 0 0 0-.6.9v16.8a1 1 0 0 0 .6.9l9.7-9.3L3.6 2.7zm11.1 10.6L17.9 10l-11-6.2 7.8 9.5zm0 1.4-7.8 9.5 11-6.2-3.2-3.3zm4.5-2.6L21.3 11a1.1 1.1 0 0 1 0 2l-2.1 1.2-2.6-2.2 2.6-2.2z" />
+            </svg>
+            <span>Google Play</span>
+          </button>
+          <button type="button" class="store-btn is-disabled" disabled aria-disabled="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.37 12.63c-.02-2.1 1.72-3.12 1.8-3.17-.99-1.44-2.52-1.64-3.06-1.66-1.3-.13-2.54.77-3.2.77-.66 0-1.68-.75-2.77-.73-1.42.02-2.74.83-3.47 2.11-1.48 2.57-.38 6.37 1.06 8.45.7 1.02 1.54 2.16 2.65 2.12 1.06-.04 1.46-.68 2.75-.68 1.28 0 1.65.68 2.77.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.23-.86-2.25-3.43zM14.27 6.38c.58-.71.98-1.69.87-2.67-.84.03-1.86.56-2.46 1.27-.54.62-1.01 1.62-.89 2.58.94.07 1.9-.48 2.48-1.18z" />
+            </svg>
+            <span>App Store</span>
+            <span class="dev-tag" data-i18n="inDev">개발 중</span>
+          </button>
+        </div>
+
+      </article>
+
+      <!-- 03. Linky -->
+      <article class="app-card">
+        <div class="card-top">
+          <div class="app-identity">
+            <div class="app-icon" aria-hidden="true">
+              <img src="data:image/webp;base64,UklGRsIDAABXRUJQVlA4ILYDAABwFQCdASqAAIAAPjEYiUMiIaEVi6QYIAMEsoN8QoPgtlf+El7l3r8leHcvku4A6CPnAdQB6FfSq/tnkJPx/o8aDcDLQ0vrPP7KBWgUbCdbvjobrHXAUdMV3ojB7x96PySyssP4QIznLCutAvAdFHhLxxdA7dUDU8N3sKVoWENt429FgGFvsBfZr0c36qWqgc2wcwMZwl+eZ7SseeHD6Qpr7225vKC78z85hoJyiMPlW1Bt1/gA/vgaqv6nUISSf/8/M8753nEG11PcpeqvmluphX5iczOm8GJpXPJhSsCETp9KHdvUbvfvwE6IjdOPltG63aZcwD+LQ/pwRWDZpwyu/8rBXpeIIGz/DnWXi/7TMr9mkstud9v5iwsZDN3Qw/GZ9dZ5PU8eCT/0ZiONxgZHPFshFgbN9//yM0hK1xVD/yL+VoZOFHoyIHI15bz04wbPMOcUEKkUYpwRZNEccwQuDyA/MYjlaoAHnsjFzaMt4IzK+1SBU7g6om5Dghx6HDQ7vgiP3i9By6ENhCBCeFOjtxjl93FPlf82Kmnbk9/ENGRh3gUTWPNrKQD/p/wTURPRnkbhvWk0MNRyVo+IKhUKKZQxkGCmVwRqty4sxPcYcGZihXxJ/ILfdc+L1d0GXcf8qfDqyrutpP0f+FK/Ns6cKDTLnj3hADioGrJasjnb8mjHgCHaDm1juRqRiYWZi9MmoSn2BvJXbDz/N0MXasFAfAxVRH7aERZkjvOQszVOTKeRnU8otClSEHFP5ncf8n6QnE0fq8m468UXffsAkAWETwY5XY2WL+EvoFi4XrWtt9LQ1Hygr7bP8JNeoa17oKzcGfBp3zDaPn2akBvA+v7JxOJX9/+T6QtSO9/uP+EDHklsVH3xS4RPgHJACTiIP0gpfY+mSR/VgOQKcOrIhhss8LgQ+rLctdUAQ3Gsx+lF2oeFj2DqK2DKIrKCcs8YsSwYknFRGwNMuVv6oowB8CEicpE4rBcNWyq8htj/qkZq+q17SaVfQpikHslvebCKh/okU2ASwq/E7/A+N4BH8c1iywU/v8f/zwF5HQAs1dpGjRXNUvMtZoQ3Vv43FprWjCSdfS+eHyx00fUvmbOjAJQATC5WnzK8RUtfJ74RgRYzOgW5X2fQVhhKAi1mkQR/Z1qsI01dAk53pBXuCs0zX8mx9/wxTvP599sXR6PGiq2Uv7dTM7Yu8fZBgKJuM41xNJJp2b1MrteSZN+gr7XySgEuK9V1QT9F3Iv4fjWsL5ffei362gAAAA==" alt="Linky icon" width="54" height="54" />
+            </div>
+            <div class="app-title-group">
+              <h2 class="app-name" data-i18n="lkName">Linky</h2>
+              <span class="app-sub" data-i18n="lkCat">프라이빗 메신저 &amp; 공유 캘린더</span>
+            </div>
+          </div>
+          <a href="https://linkycrew.web.app" target="_blank" rel="noopener noreferrer" class="web-link">
+            <span data-i18n="webPage">웹</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </a>
+        </div>
+
+        <p class="app-desc" data-i18n="lkDesc">
+          전화번호 없이 태그로 연결하고, 자동 삭제 보안 채팅과 약속 일정 공유까지 한 번에 하는 프라이빗 메신저
+        </p>
+
+        <div class="card-actions">
+          <button type="button" class="store-btn" data-pending-key="toastStorePending">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.6 2.7a1 1 0 0 0-.6.9v16.8a1 1 0 0 0 .6.9l9.7-9.3L3.6 2.7zm11.1 10.6L17.9 10l-11-6.2 7.8 9.5zm0 1.4-7.8 9.5 11-6.2-3.2-3.3zm4.5-2.6L21.3 11a1.1 1.1 0 0 1 0 2l-2.1 1.2-2.6-2.2 2.6-2.2z" />
+            </svg>
+            <span>Google Play</span>
+          </button>
+          <button type="button" class="store-btn is-disabled" disabled aria-disabled="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.37 12.63c-.02-2.1 1.72-3.12 1.8-3.17-.99-1.44-2.52-1.64-3.06-1.66-1.3-.13-2.54.77-3.2.77-.66 0-1.68-.75-2.77-.73-1.42.02-2.74.83-3.47 2.11-1.48 2.57-.38 6.37 1.06 8.45.7 1.02 1.54 2.16 2.65 2.12 1.06-.04 1.46-.68 2.75-.68 1.28 0 1.65.68 2.77.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.23-.86-2.25-3.43zM14.27 6.38c.58-.71.98-1.69.87-2.67-.84.03-1.86.56-2.46 1.27-.54.62-1.01 1.62-.89 2.58.94.07 1.9-.48 2.48-1.18z" />
+            </svg>
+            <span>App Store</span>
+            <span class="dev-tag" data-i18n="inDev">개발 중</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 04. Retro Avenue -->
+      <article class="app-card">
+        <div class="card-top">
+          <div class="app-identity">
+            <div class="app-icon" aria-hidden="true">
+              <img src="data:image/webp;base64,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" alt="Retro Avenue icon" width="54" height="54" />
+            </div>
+            <div class="app-title-group">
+              <h2 class="app-name" data-i18n="raName">Retro Avenue</h2>
+              <span class="app-sub" data-i18n="raCat">올인원 네온 아케이드 게임홀</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="app-desc" data-i18n="raDesc">
+          농구·사격·당구·360° 디펜스까지! 한 손으로 즐기는 네온 오락실 아케이드 &amp; 실시간 랭킹전
+        </p>
+
+        <div class="card-actions">
+          <button type="button" class="store-btn is-disabled" disabled aria-disabled="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.6 2.7a1 1 0 0 0-.6.9v16.8a1 1 0 0 0 .6.9l9.7-9.3L3.6 2.7zm11.1 10.6L17.9 10l-11-6.2 7.8 9.5zm0 1.4-7.8 9.5 11-6.2-3.2-3.3zm4.5-2.6L21.3 11a1.1 1.1 0 0 1 0 2l-2.1 1.2-2.6-2.2 2.6-2.2z" />
+            </svg>
+            <span>Google Play</span>
+            <span class="dev-tag" data-i18n="inDev">개발 중</span>
+          </button>
+          <button type="button" class="store-btn is-disabled" disabled aria-disabled="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.37 12.63c-.02-2.1 1.72-3.12 1.8-3.17-.99-1.44-2.52-1.64-3.06-1.66-1.3-.13-2.54.77-3.2.77-.66 0-1.68-.75-2.77-.73-1.42.02-2.74.83-3.47 2.11-1.48 2.57-.38 6.37 1.06 8.45.7 1.02 1.54 2.16 2.65 2.12 1.06-.04 1.46-.68 2.75-.68 1.28 0 1.65.68 2.77.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.23-.86-2.25-3.43zM14.27 6.38c.58-.71.98-1.69.87-2.67-.84.03-1.86.56-2.46 1.27-.54.62-1.01 1.62-.89 2.58.94.07 1.9-.48 2.48-1.18z" />
+            </svg>
+            <span>App Store</span>
+            <span class="dev-tag" data-i18n="inDev">개발 중</span>
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© 2026 Vignette Studio</span>
+      <div class="contact-inline">
+        <a href="mailto:vignettemanager@gmail.com" class="contact-email">vignettemanager@gmail.com</a>
+        <button type="button" id="copyEmailBtn" class="copy-chip" data-i18n="copy">복사</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bottom Sheet Language Picker -->
+  <div id="langSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <div class="lang-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="sheetTitle" class="sheet-title" data-i18n="langTitle">언어 선택</h2>
+        <button type="button" id="sheetCloseBtn" class="sheet-close" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-grid">
+        <button type="button" class="sheet-chip is-active" data-lang="ko">
+          <span>한국어</span>
+          <span class="chip-code">KO</span>
+        </button>
+        <button type="button" class="sheet-chip" data-lang="en">
+          <span>English</span>
+          <span class="chip-code">EN</span>
+        </button>
+        <button type="button" class="sheet-chip" data-lang="ja">
+          <span>日本語</span>
+          <span class="chip-code">JA</span>
+        </button>
+        <button type="button" class="sheet-chip" data-lang="zh-TW">
+          <span>繁體中文</span>
+          <span class="chip-code">繁中</span>
+        </button>
+        <button type="button" class="sheet-chip" data-lang="zh-CN">
+          <span>简体中文</span>
+          <span class="chip-code">简中</span>
+        </button>
+        <button type="button" class="sheet-chip" data-lang="es">
+          <span>Español</span>
+          <span class="chip-code">ES</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const LANG_LABELS = {
+        ko: "한국어",
+        en: "English",
+        ja: "日本語",
+        "zh-TW": "繁體中文",
+        "zh-CN": "简体中文",
+        es: "Español"
+      };
+
+      const COPY = {
+        ko: {
+          heroLine1: "작은 아이디어에서,",
+          heroLine2: "화면 안까지.",
+          heroSub: "상상에서 시작하고 실제로 만드는 도전을 즐깁니다.",
+          bbName: "BlockBomb",
+          bbCat: "전략 블록 폭발 퍼즐",
+          bbDesc: "체스보드 위에서 펼쳐지는 전략적인 폭발! 블록을 배치하고 콤보를 터뜨려 최고 점수에 도전하세요.",
+          blName: "Blurby",
+          blCat: "블러 일상 기록 & 프라이빗 포토카드",
+          blDesc: "경계를 허물고 당신 곁에, 블러 에디터와 플립·포토카드로 여운을 남기는 프라이빗 일상 기록 SNS",
+          lkName: "Linky",
+          lkCat: "프라이빗 메신저 & 공유 캘린더",
+          lkDesc: "전화번호 없이 태그로 연결하고, 자동 삭제 보안 채팅과 약속 일정 공유까지 한 번에 하는 프라이빗 메신저",
+          raName: "Retro Avenue",
+          raCat: "올인원 네온 아케이드 게임홀",
+          raDesc: "농구·사격·당구·360° 디펜스까지! 한 손으로 즐기는 네온 오락실 아케이드 & 실시간 랭킹전",
+          webPage: "웹",
+          terms: "이용약관",
+          privacy: "개인정보처리방침",
+          copy: "복사",
+          langTitle: "언어 선택",
+          inDev: "개발 중",
+          toastCopied: "이메일 주소가 복사되었습니다.",
+          toastStorePending: "스토어 링크를 준비 중입니다.",
+          toastLinkyWebPending: "링키 웹 페이지 주소를 연결할 예정입니다."
+        },
+        en: {
+          heroLine1: "From a small idea,",
+          heroLine2: "onto your screen.",
+          heroSub: "We start with imagination and enjoy the challenge of building it for real.",
+          bbName: "BlockBomb",
+          bbCat: "Strategic Block-Blast Puzzle",
+          bbDesc: "Strategic blasts on a chessboard! Place blocks, trigger combos, and chase your highest score.",
+          blName: "Blurby",
+          blCat: "Blur Daily Journal & Private Photocards",
+          blDesc: "Closer without boundaries—a private daily SNS leaving lasting impressions with a blur editor, Flip, and photocards.",
+          lkName: "Linky",
+          lkCat: "Private Messenger & Shared Calendar",
+          lkDesc: "Connect by tag with no phone number needed—auto-deleting secure chat and shared event plans in one private messenger.",
+          raName: "Retro Avenue",
+          raCat: "All-in-One Neon Arcade Hall",
+          raDesc: "Basketball, shooting, billiards, and 360° defense! One-handed neon arcade action with live rankings.",
+          webPage: "Web",
+          terms: "Terms",
+          privacy: "Privacy",
+          copy: "Copy",
+          langTitle: "Select Language",
+          inDev: "In Dev",
+          toastCopied: "Email address copied.",
+          toastStorePending: "Store link coming soon.",
+          toastLinkyWebPending: "Linky web URL will be connected soon."
+        },
+        ja: {
+          heroLine1: "小さなアイデアから、",
+          heroLine2: "画面の中まで。",
+          heroSub: "想像から始め、実際に形にする挑戦を楽しんでいます。",
+          bbName: "BlockBomb",
+          bbCat: "戦略ブロック爆発パズル",
+          bbDesc: "チェス盤の上で繰り広げられる戦略的な爆発！ブロックを配置してコンボを決め、ハイスコアに挑戦。",
+          blName: "Blurby",
+          blCat: "ブラー日常記録 & プライベートフォトカード",
+          blDesc: "境界を越えてそばに。ブラーエディターやフリップ・フォトカードで余韻を残すプライベート日常SNS。",
+          lkName: "Linky",
+          lkCat: "プライベートメッセンジャー & 共有カレンダー",
+          lkDesc: "電話番号不要でタグ接続。自動削除の保護チャットから予定共有まで一つでこなすプライベートメッセンジャー。",
+          raName: "Retro Avenue",
+          raCat: "オールインワン・ネオンアーケード",
+          raDesc: "バスケ・射撃・ビリヤード・360°ディフェンスまで！片手で楽しむネオンゲームセンター＆リアルタイムランキング戦。",
+          webPage: "Web",
+          terms: "利用規約",
+          privacy: "プライバシー",
+          copy: "コピー",
+          langTitle: "言語を選択",
+          inDev: "開発中",
+          toastCopied: "メールアドレスをコピーしました。",
+          toastStorePending: "ストアリンクは準備中です。",
+          toastLinkyWebPending: "LinkyのWebページは近日公開予定です。"
+        },
+        "zh-TW": {
+          heroLine1: "從微小靈感到，",
+          heroLine2: "螢幕裡的現實。",
+          heroSub: "從想像出發，享受將其親手實現的挑戰。",
+          bbName: "BlockBomb",
+          bbCat: "策略方塊消除益智",
+          bbDesc: "在棋盤上展開的策略爆破！擺放方塊觸發連擊，挑戰最高分數。",
+          blName: "Blurby",
+          blCat: "模糊日常紀錄 & 私密拍立得卡",
+          blDesc: "打破界線伴你左右，以模糊編輯器與翻轉照片卡留下餘韻的私密日常紀錄 SNS。",
+          lkName: "Linky",
+          lkCat: "私密即時通訊 & 共享行事曆",
+          lkDesc: "免手機號碼以標籤連線，一次整合自動銷毀安全聊天與約會行程共享的私密通訊應用。",
+          raName: "Retro Avenue",
+          raCat: "全方位霓虹街機遊樂場",
+          raDesc: "籃球、射擊、撞球到 360° 防守！單手暢玩的霓虹街機廳與即時排行榜對戰。",
+          webPage: "網頁",
+          terms: "服務條款",
+          privacy: "隱私權政策",
+          copy: "複製",
+          langTitle: "選擇語言",
+          inDev: "開發中",
+          toastCopied: "已複製電子郵件地址。",
+          toastStorePending: "商店連結準備中。",
+          toastLinkyWebPending: "Linky 網頁位址即將連接。"
+        },
+        "zh-CN": {
+          heroLine1: "从微小灵感到，",
+          heroLine2: "屏幕里的现实。",
+          heroSub: "从想象出发，享受将其亲手实现的挑战。",
+          bbName: "BlockBomb",
+          bbCat: "策略方块消除益智",
+          bbDesc: "在棋盘上展开的策略爆破！摆放方块触发连击，挑战最高分数。",
+          blName: "Blurby",
+          blCat: "模糊日常记录 & 私密照片卡",
+          blDesc: "打破边界伴你左右，用模糊编辑器与翻转照片卡留下余韵的私密日常记录 SNS。",
+          lkName: "Linky",
+          lkCat: "私密即时通讯 & 共享日历",
+          lkDesc: "无需手机号通过标签连接，一站式整合阅后自动删除安全聊天与日程共享的私密通讯应用。",
+          raName: "Retro Avenue",
+          raCat: "全能霓虹街机游戏厅",
+          raDesc: "篮球、射击、台球到 360° 防守！单手畅玩的霓虹街机厅与实时排行榜对战。",
+          webPage: "网页",
+          terms: "条款",
+          privacy: "隐私政策",
+          copy: "复制",
+          langTitle: "选择语言",
+          inDev: "开发中",
+          toastCopied: "已复制邮箱地址。",
+          toastStorePending: "商店链接准备中。",
+          toastLinkyWebPending: "Linky 网页地址即将接入。"
+        },
+        es: {
+          heroLine1: "De una pequeña idea,",
+          heroLine2: "hasta tu pantalla.",
+          heroSub: "Partimos de la imaginación y disfrutamos el reto de hacerlo realidad.",
+          bbName: "BlockBomb",
+          bbCat: "Puzle estratégico de bloques",
+          bbDesc: "¡Explosiones estratégicas sobre el tablero! Coloca bloques, encadena combos y supera tu récord.",
+          blName: "Blurby",
+          blCat: "Diario blur y tarjetas privadas",
+          blDesc: "Sin barreras y cerca de ti: red privada de recuerdos diarios con editor blur, Flip y photocards.",
+          lkName: "Linky",
+          lkCat: "Mensajería privada y calendario",
+          lkDesc: "Conecta por etiqueta sin número de teléfono: chat seguro con autoborrado y agenda compartida en una sola app.",
+          raName: "Retro Avenue",
+          raCat: "Salón arcade neón todo en uno",
+          raDesc: "¡Baloncesto, tiro, billar y defensa 360°! Arcade neón con una mano y clasificación en tiempo real.",
+          webPage: "Web",
+          terms: "Términos",
+          privacy: "Privacidad",
+          copy: "Copiar",
+          langTitle: "Elegir idioma",
+          inDev: "En dev",
+          toastCopied: "Correo copiado.",
+          toastStorePending: "Enlace de tienda próximamente.",
+          toastLinkyWebPending: "La web de Linky se conectará pronto."
+        }
+      };
+
+      const EMAIL = "vignettemanager@gmail.com";
+      let currentLang = "ko";
+      let toastTimer = null;
+
+      const triggerBtn = document.getElementById("langTrigger");
+      const triggerLabel = document.getElementById("langTriggerLabel");
+      const backdrop = document.getElementById("langSheetBackdrop");
+      const closeBtn = document.getElementById("sheetCloseBtn");
+      const sheetChips = document.querySelectorAll(".sheet-chip");
+      const nodes = document.querySelectorAll("[data-i18n]");
+      const pendingBtns = document.querySelectorAll("[data-pending-key]");
+      const toastEl = document.getElementById("toast");
+      const copyBtn = document.getElementById("copyEmailBtn");
+
+      function openSheet() {
+        if (!backdrop) return;
+        backdrop.hidden = false;
+        window.requestAnimationFrame(function () {
+          backdrop.classList.add("is-open");
+          if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
+        });
+      }
+
+      function closeSheet() {
+        if (!backdrop) return;
+        backdrop.classList.remove("is-open");
+        if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "false");
+        window.setTimeout(function () {
+          if (!backdrop.classList.contains("is-open")) {
+            backdrop.hidden = true;
+          }
+        }, 230);
+      }
+
+      function setLanguage(lang, animate) {
+        const next = COPY[lang] ? lang : "ko";
+        currentLang = next;
+        document.documentElement.lang = next;
+
+        try {
+          localStorage.setItem("vignette_studio_lang", next);
+        } catch (_) {}
+
+        if (triggerLabel) {
+          triggerLabel.textContent = LANG_LABELS[next] || next.toUpperCase();
+        }
+
+        sheetChips.forEach(function (chip) {
+          const active = chip.getAttribute("data-lang") === next;
+          chip.classList.toggle("is-active", active);
+          chip.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        const dict = COPY[next];
+        const apply = function () {
+          nodes.forEach(function (el) {
+            const key = el.getAttribute("data-i18n");
+            if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+              el.textContent = dict[key];
+            }
+          });
+        };
+
+        if (animate) {
+          document.body.classList.add("lang-switching");
+          window.setTimeout(function () {
+            apply();
+            document.body.classList.remove("lang-switching");
+          }, 95);
+        } else {
+          apply();
+        }
+      }
+
+      function showToast(msg) {
+        if (!toastEl || !msg) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          toastEl.classList.remove("is-visible");
+        }, 1900);
+      }
+
+      function copyFallback(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      if (triggerBtn) {
+        triggerBtn.addEventListener("click", openSheet);
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener("click", closeSheet);
+      }
+
+      if (backdrop) {
+        backdrop.addEventListener("click", function (e) {
+          if (e.target === backdrop) closeSheet();
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && backdrop && backdrop.classList.contains("is-open")) {
+          closeSheet();
+        }
+      });
+
+      sheetChips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          const target = chip.getAttribute("data-lang");
+          if (target && target !== currentLang) {
+            setLanguage(target, true);
+          }
+          closeSheet();
+        });
+      });
+
+      pendingBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const key = btn.getAttribute("data-pending-key");
+          if (key && COPY[currentLang][key]) {
+            showToast(COPY[currentLang][key]);
+          }
+        });
+      });
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          const msg = COPY[currentLang].toastCopied;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(EMAIL).then(
+              function () {
+                showToast(msg);
+              },
+              function () {
+                copyFallback(EMAIL);
+                showToast(msg);
+              }
+            );
+          } else {
+            copyFallback(EMAIL);
+            showToast(msg);
+          }
+        });
+      }
+
+      let saved = null;
+      try {
+        saved = localStorage.getItem("vignette_studio_lang");
+      } catch (_) {}
+      setLanguage(saved && COPY[saved] ? saved : "ko", false);
+    })();
+  </script>
+</body>
+</html>
