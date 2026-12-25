@@ -65,6 +65,16 @@
       z-index: 0;
     }
 
+    /* Subtle optical vignette around viewport edges */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 76% 68% at 50% 38%, transparent 46%, rgba(2, 4, 9, 0.56) 100%);
+      z-index: 0;
+    }
+
     a {
       color: inherit;
       text-decoration: none;
@@ -76,6 +86,7 @@
       background: none;
       border: none;
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .container {
@@ -95,7 +106,7 @@
     .topbar-inner {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 16px;
     }
 
@@ -160,15 +171,96 @@
       justify-content: center;
     }
 
-    /* Refined Editorial Hero */
+    /* Refined Editorial Hero (Optical Vignette Focus-In + Balanced Signature) */
+    @keyframes vignetteTextFocus {
+      0% {
+        opacity: 0;
+        filter: blur(13px);
+        transform: scale(1.018);
+      }
+      50% {
+        opacity: 0.72;
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: scale(1);
+      }
+    }
+
+    @keyframes vignetteLineDraw {
+      0% {
+        opacity: 0;
+        transform: scaleX(0);
+      }
+      100% {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes vignetteSignatureFocus {
+      0% {
+        opacity: 0;
+        filter: blur(10px);
+        letter-spacing: 0.07em;
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        letter-spacing: -0.015em;
+      }
+    }
+
+    @keyframes vignetteGlowPulse {
+      0% {
+        opacity: 0;
+        transform: scale(0.75);
+      }
+      55% {
+        opacity: 0.85;
+        transform: scale(1.04);
+      }
+      100% {
+        opacity: 0.42;
+        transform: scale(1);
+      }
+    }
+
     .hero {
-      max-width: 720px;
-      margin-bottom: 42px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 40px;
       position: relative;
     }
 
+    .hero-copy {
+      width: 100%;
+    }
+
+    .hero-sub {
+      margin-bottom: 14px;
+      font-size: clamp(14px, 1.45vw, 15.5px);
+      font-weight: 500;
+      color: #94a3b8;
+      line-height: 1.65;
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+      opacity: 0;
+      will-change: opacity, filter, transform;
+      animation: vignetteTextFocus 1.35s var(--ease) 0.15s forwards;
+    }
+
+    .hero-headline-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px 26px;
+    }
+
     .hero-title {
-      font-size: clamp(2.1rem, 4.7vw, 3.25rem);
+      font-size: clamp(2.1rem, 4.6vw, 3.25rem);
       font-weight: 800;
       letter-spacing: -0.04em;
       line-height: 1.18;
@@ -176,23 +268,102 @@
       color: #f8fafc;
     }
 
+    .hero-title-line1 {
+      display: inline;
+      opacity: 0;
+      will-change: opacity, filter, transform;
+      animation: vignetteTextFocus 1.45s var(--ease) 0.7s forwards;
+    }
+
     .hero-title-accent {
-      display: block;
+      display: inline;
       background: linear-gradient(100deg, #f8fafc 0%, #bae6fd 48%, #c4b5fd 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      opacity: 0;
+      will-change: opacity, filter, transform;
+      animation: vignetteTextFocus 1.5s var(--ease) 1.2s forwards;
     }
 
-    .hero-sub {
-      margin-top: 16px;
-      font-size: clamp(14.5px, 1.5vw, 16px);
-      font-weight: 400;
-      color: #9aa5b5;
-      line-height: 1.7;
-      letter-spacing: -0.01em;
-      word-break: keep-all;
-      max-width: 540px;
+    @keyframes signatureUnlock {
+      0%, 99% {
+        pointer-events: none;
+      }
+      100% {
+        pointer-events: auto;
+      }
+    }
+
+    .hero-signature {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 2px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease);
+      animation: signatureUnlock 0.01s linear 2.4s forwards;
+    }
+
+    .hero-signature:focus-visible {
+      outline: 1px solid rgba(186, 230, 253, 0.45);
+      outline-offset: 4px;
+    }
+
+    .hero-signature::before {
+      content: "";
+      position: absolute;
+      inset: -12px -16px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.14) 0%, rgba(196, 181, 253, 0.06) 45%, transparent 74%);
+      pointer-events: none;
+      opacity: 0;
+      animation: vignetteGlowPulse 1.8s var(--ease) 1.95s forwards;
+    }
+
+    .hero-signature-line {
+      width: 28px;
+      height: 1px;
+      transform-origin: left center;
+      background: linear-gradient(90deg, rgba(186, 230, 253, 0.15), rgba(196, 181, 253, 0.8));
+      opacity: 0;
+      animation: vignetteLineDraw 0.95s var(--ease) 1.9s forwards;
+    }
+
+    .hero-signature-text {
+      position: relative;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #e2e8f0;
+      white-space: nowrap;
+      opacity: 0;
+      will-change: opacity, filter, letter-spacing;
+      transition: color 0.2s ease;
+      animation: vignetteSignatureFocus 1.55s var(--ease) 2.15s forwards;
+    }
+
+    .hero-signature:hover .hero-signature-text {
+      color: #ffffff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-sub,
+      .hero-title-line1,
+      .hero-title-accent,
+      .hero-signature::before,
+      .hero-signature-line,
+      .hero-signature,
+      .hero-signature-text {
+        opacity: 1;
+        filter: none;
+        animation: none;
+        transform: none;
+        pointer-events: auto;
+      }
     }
 
     .hero-divider {
@@ -562,6 +733,289 @@
       color: #7dd3fc;
     }
 
+    /* Partnership Inquiry Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 8, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease);
+      z-index: 95;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .inquiry-modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px 22px 20px;
+      border-radius: 26px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.28s var(--ease);
+    }
+
+    .modal-backdrop.is-open .inquiry-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .inquiry-subtitle {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin: -6px 0 16px;
+      line-height: 1.55;
+    }
+
+    .inquiry-types {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .inquiry-type-chip {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .inquiry-type-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .inquiry-type-chip.is-active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+    }
+
+    .inquiry-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .inquiry-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .inquiry-input,
+    .inquiry-textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      font: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .inquiry-input::placeholder,
+    .inquiry-textarea::placeholder {
+      color: #64748b;
+    }
+
+    .inquiry-input:focus,
+    .inquiry-textarea:focus {
+      border-color: rgba(186, 230, 253, 0.55);
+      background: rgba(255, 255, 255, 0.065);
+    }
+
+    .inquiry-textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .inquiry-dropzone {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .inquiry-dropzone:hover,
+    .inquiry-dropzone.is-dragover {
+      border-color: rgba(186, 230, 253, 0.52);
+      background: rgba(56, 189, 248, 0.07);
+    }
+
+    .inquiry-file-empty {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      color: #94a3b8;
+      font-size: 12.5px;
+    }
+
+    .inquiry-file-empty svg {
+      flex-shrink: 0;
+      color: #94a3b8;
+    }
+
+    .inquiry-file-hint {
+      flex: 1;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .inquiry-file-limit {
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .inquiry-file-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .inquiry-file-chip[hidden],
+    .inquiry-file-empty[hidden] {
+      display: none;
+    }
+
+    .inquiry-file-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      color: #bae6fd;
+    }
+
+    .inquiry-file-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .inquiry-file-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .inquiry-file-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inquiry-file-size {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .inquiry-file-remove {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .inquiry-file-remove:hover {
+      background: rgba(248, 113, 113, 0.22);
+      color: #fecaca;
+    }
+
+    .inquiry-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .inquiry-btn-primary {
+      flex: 1;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(105deg, #e0f2fe 0%, #ddd6fe 100%);
+      color: #090d16;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.18s ease, transform 0.18s var(--ease);
+    }
+
+    .inquiry-btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .inquiry-btn-secondary {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #dbe3ee;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .inquiry-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -598,6 +1052,9 @@
       .hero {
         margin-bottom: 28px;
       }
+      .hero-headline-row {
+        gap: 12px 18px;
+      }
       .apps-grid {
         grid-template-columns: 1fr;
       }
@@ -605,14 +1062,25 @@
         min-height: auto;
         padding: 22px 20px 18px;
       }
+      .modal-backdrop {
+        padding: 14px;
+      }
+      .inquiry-modal {
+        max-height: 88dvh;
+        padding: 20px 18px 18px;
+        -webkit-overflow-scrolling: touch;
+      }
+      /* Prevent iOS Safari auto-zoom on input focus */
+      .inquiry-input,
+      .inquiry-textarea {
+        font-size: 16px;
+      }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="studio-brand">Vignette Studio</div>
-
       <button type="button" id="langTrigger" class="lang-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="langSheetBackdrop">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
@@ -629,13 +1097,20 @@
 
   <main class="container">
     <section class="hero">
-      <h1 class="hero-title">
-        <span data-i18n="heroLine1">작은 아이디어에서,</span>
-        <span class="hero-title-accent" data-i18n="heroLine2">화면 안까지.</span>
-      </h1>
-      <p class="hero-sub" data-i18n="heroSub">
-        상상에서 시작하고 실제로 만드는 도전을 즐깁니다.
-      </p>
+      <div class="hero-copy">
+        <p class="hero-sub" data-i18n="heroSub">
+          상상을 손안의 현실로
+        </p>
+        <div class="hero-headline-row">
+          <h1 class="hero-title">
+            <span class="hero-title-line1" data-i18n="heroLine1">아이디어에서 </span><span class="hero-title-accent" data-i18n="heroLine2">실현까지.</span>
+          </h1>
+          <button type="button" id="studioContactTrigger" class="hero-signature" aria-haspopup="dialog" aria-controls="inquiryModalBackdrop">
+            <span class="hero-signature-line" aria-hidden="true"></span>
+            <span class="hero-signature-text">Vignette Studio</span>
+          </button>
+        </div>
+      </div>
     </section>
 
     <div class="hero-divider" aria-hidden="true"></div>
@@ -848,6 +1323,80 @@
     </div>
   </div>
 
+  <!-- Partnership Inquiry Modal -->
+  <div id="inquiryModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inquiryTitle" hidden>
+    <div class="inquiry-modal">
+      <div class="sheet-header">
+        <h2 id="inquiryTitle" class="sheet-title" data-i18n="inqTitle">제휴 · 협업 문의</h2>
+        <button type="button" id="inquiryCloseBtn" class="sheet-close" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <p class="inquiry-subtitle" data-i18n="inqSub">
+        Vignette Studio와의 제휴, 앱 협업, 미디어 문의를 남겨 주세요.
+      </p>
+
+      <div class="inquiry-types" role="group" aria-label="Inquiry category">
+        <button type="button" class="inquiry-type-chip is-active" data-inq-type="partnership" data-i18n="inqTypePartner">제휴 · 협업</button>
+        <button type="button" class="inquiry-type-chip" data-inq-type="marketing" data-i18n="inqTypeAds">광고 · 마케팅</button>
+        <button type="button" class="inquiry-type-chip" data-inq-type="other" data-i18n="inqTypeOther">미디어 · 기타</button>
+      </div>
+
+      <form id="inquiryForm" action="https://formsubmit.co/vignettemanager@gmail.com" method="POST" enctype="multipart/form-data" novalidate>
+        <input type="hidden" name="_subject" id="inqHiddenSubject" value="[Vignette Studio / 제휴 · 협업]" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_next" id="inqHiddenNext" value="https://vignettestudio.github.io/?sent=1" />
+        <input type="hidden" name="category" id="inqHiddenCategory" value="제휴 · 협업" />
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+
+        <div class="inquiry-field">
+          <label class="inquiry-label" for="inqName" data-i18n="inqNameLabel">성함 / 소속</label>
+          <input id="inqName" name="name" class="inquiry-input" type="text" data-i18n-placeholder="inqNamePh" placeholder="성함 또는 회사명" autocomplete="organization" />
+        </div>
+        <div class="inquiry-field">
+          <label class="inquiry-label" for="inqEmail" data-i18n="inqEmailLabel">회신 받을 이메일</label>
+          <input id="inqEmail" name="email" class="inquiry-input" type="email" data-i18n-placeholder="inqEmailPh" placeholder="name@company.com" autocomplete="email" />
+        </div>
+        <div class="inquiry-field">
+          <label class="inquiry-label" for="inqBody" data-i18n="inqBodyLabel">문의 내용</label>
+          <textarea id="inqBody" name="message" class="inquiry-textarea" data-i18n-placeholder="inqBodyPh" placeholder="제휴 제안이나 협업 내용을 자유롭게 적어 주세요."></textarea>
+        </div>
+        <div class="inquiry-field">
+          <label class="inquiry-label" for="inqFile" data-i18n="inqFileLabel">이미지 · 파일 첨부 (선택)</label>
+          <div id="inqDropzone" class="inquiry-dropzone" role="button" tabindex="0">
+            <input id="inqFile" name="attachment" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip" hidden />
+            <div id="inqFileEmpty" class="inquiry-file-empty">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+              </svg>
+              <span class="inquiry-file-hint" data-i18n="inqFileHint">이미지나 제안서 파일 첨부</span>
+              <span class="inquiry-file-limit" data-i18n="inqFileLimit">최대 10MB</span>
+            </div>
+            <div id="inqFileChip" class="inquiry-file-chip" hidden>
+              <div id="inqFileThumb" class="inquiry-file-thumb"></div>
+              <div class="inquiry-file-meta">
+                <span id="inqFileName" class="inquiry-file-name"></span>
+                <span id="inqFileSize" class="inquiry-file-size"></span>
+              </div>
+              <button type="button" id="inqFileRemove" class="inquiry-file-remove" aria-label="Remove attachment">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inquiry-actions">
+          <button type="submit" id="inquirySubmitBtn" class="inquiry-btn-primary" data-i18n="inqSendMail">문의 보내기</button>
+          <button type="button" id="inquiryCopyBtn" class="inquiry-btn-secondary" data-i18n="inqCopyDraft">내용 복사</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -863,9 +1412,9 @@
 
       const COPY = {
         ko: {
-          heroLine1: "작은 아이디어에서,",
-          heroLine2: "화면 안까지.",
-          heroSub: "상상에서 시작하고 실제로 만드는 도전을 즐깁니다.",
+          heroLine1: "아이디어에서 ",
+          heroLine2: "실현까지.",
+          heroSub: "상상을 손안의 현실로",
           bbName: "BlockBomb",
           bbCat: "전략 블록 폭발 퍼즐",
           bbDesc: "체스보드 위에서 펼쳐지는 전략적인 폭발! 블록을 배치하고 콤보를 터뜨려 최고 점수에 도전하세요.",
@@ -886,12 +1435,32 @@
           inDev: "개발 중",
           toastCopied: "이메일 주소가 복사되었습니다.",
           toastStorePending: "스토어 링크를 준비 중입니다.",
-          toastLinkyWebPending: "링키 웹 페이지 주소를 연결할 예정입니다."
+          toastLinkyWebPending: "링키 웹 페이지 주소를 연결할 예정입니다.",
+          inqTitle: "제휴 · 협업 문의",
+          inqSub: "Vignette Studio와의 제휴, 앱 협업, 미디어 문의를 남겨 주세요.",
+          inqTypePartner: "제휴 · 협업",
+          inqTypeAds: "광고 · 마케팅",
+          inqTypeOther: "미디어 · 기타",
+          inqNameLabel: "성함 / 소속",
+          inqNamePh: "성함 또는 회사명",
+          inqEmailLabel: "회신 받을 이메일",
+          inqEmailPh: "name@company.com",
+          inqBodyLabel: "문의 내용",
+          inqBodyPh: "제휴 제안이나 협업 내용을 자유롭게 적어 주세요.",
+          inqFileLabel: "이미지 · 파일 첨부 (선택)",
+          inqFileHint: "이미지나 제안서 파일 첨부",
+          inqFileLimit: "최대 10MB",
+          inqSendMail: "문의 보내기",
+          inqCopyDraft: "내용 복사",
+          toastInqNeedBody: "문의 내용을 간단히 입력해 주세요.",
+          toastInqCopied: "문의 내용과 수신 메일이 복사되었습니다.",
+          toastInqFileTooLarge: "첨부 파일은 최대 10MB까지 가능합니다.",
+          toastInqSent: "문의가 정상적으로 접수되었습니다."
         },
         en: {
-          heroLine1: "From a small idea,",
-          heroLine2: "onto your screen.",
-          heroSub: "We start with imagination and enjoy the challenge of building it for real.",
+          heroLine1: "From idea ",
+          heroLine2: "to reality.",
+          heroSub: "Imagination, brought into your hands.",
           bbName: "BlockBomb",
           bbCat: "Strategic Block-Blast Puzzle",
           bbDesc: "Strategic blasts on a chessboard! Place blocks, trigger combos, and chase your highest score.",
@@ -912,12 +1481,32 @@
           inDev: "In Dev",
           toastCopied: "Email address copied.",
           toastStorePending: "Store link coming soon.",
-          toastLinkyWebPending: "Linky web URL will be connected soon."
+          toastLinkyWebPending: "Linky web URL will be connected soon.",
+          inqTitle: "Partnership & Inquiry",
+          inqSub: "Reach out to Vignette Studio for partnerships, app collaborations, or press.",
+          inqTypePartner: "Partnership",
+          inqTypeAds: "Ads & Marketing",
+          inqTypeOther: "Press & Other",
+          inqNameLabel: "Name / Organization",
+          inqNamePh: "Your name or company",
+          inqEmailLabel: "Reply Email",
+          inqEmailPh: "name@company.com",
+          inqBodyLabel: "Message",
+          inqBodyPh: "Tell us briefly about your proposal or inquiry.",
+          inqFileLabel: "Image / File Attachment (Optional)",
+          inqFileHint: "Attach an image or document",
+          inqFileLimit: "Max 10MB",
+          inqSendMail: "Send Inquiry",
+          inqCopyDraft: "Copy Draft",
+          toastInqNeedBody: "Please enter a brief message first.",
+          toastInqCopied: "Inquiry draft & recipient email copied.",
+          toastInqFileTooLarge: "Attachment must be 10MB or smaller.",
+          toastInqSent: "Your inquiry has been sent."
         },
         ja: {
-          heroLine1: "小さなアイデアから、",
-          heroLine2: "画面の中まで。",
-          heroSub: "想像から始め、実際に形にする挑戦を楽しんでいます。",
+          heroLine1: "アイデアから",
+          heroLine2: "実現まで。",
+          heroSub: "想像を、手のひらの現実へ",
           bbName: "BlockBomb",
           bbCat: "戦略ブロック爆発パズル",
           bbDesc: "チェス盤の上で繰り広げられる戦略的な爆発！ブロックを配置してコンボを決め、ハイスコアに挑戦。",
@@ -938,12 +1527,32 @@
           inDev: "開発中",
           toastCopied: "メールアドレスをコピーしました。",
           toastStorePending: "ストアリンクは準備中です。",
-          toastLinkyWebPending: "LinkyのWebページは近日公開予定です。"
+          toastLinkyWebPending: "LinkyのWebページは近日公開予定です。",
+          inqTitle: "提携・お問い合わせ",
+          inqSub: "Vignette Studioとの提携・コラボ・取材のご相談をお送りください。",
+          inqTypePartner: "提携・コラボ",
+          inqTypeAds: "広告・マーケティング",
+          inqTypeOther: "メディア・その他",
+          inqNameLabel: "お名前 / 会社名",
+          inqNamePh: "お名前または会社名",
+          inqEmailLabel: "返信先メールアドレス",
+          inqEmailPh: "name@company.com",
+          inqBodyLabel: "お問い合わせ内容",
+          inqBodyPh: "ご提案やご相談内容をご記入ください。",
+          inqFileLabel: "画像・ファイル添付（任意）",
+          inqFileHint: "画像や資料ファイルを添付",
+          inqFileLimit: "最大10MB",
+          inqSendMail: "お問い合わせを送信",
+          inqCopyDraft: "内容をコピー",
+          toastInqNeedBody: "お問い合わせ内容を入力してください。",
+          toastInqCopied: "お問い合わせ内容と宛先をコピーしました。",
+          toastInqFileTooLarge: "添付ファイルは最大10MBまでです。",
+          toastInqSent: "お問い合わせを送信しました。"
         },
         "zh-TW": {
-          heroLine1: "從微小靈感到，",
-          heroLine2: "螢幕裡的現實。",
-          heroSub: "從想像出發，享受將其親手實現的挑戰。",
+          heroLine1: "從靈感到",
+          heroLine2: "實現。",
+          heroSub: "將想像化為掌中現實",
           bbName: "BlockBomb",
           bbCat: "策略方塊消除益智",
           bbDesc: "在棋盤上展開的策略爆破！擺放方塊觸發連擊，挑戰最高分數。",
@@ -964,12 +1573,32 @@
           inDev: "開發中",
           toastCopied: "已複製電子郵件地址。",
           toastStorePending: "商店連結準備中。",
-          toastLinkyWebPending: "Linky 網頁位址即將連接。"
+          toastLinkyWebPending: "Linky 網頁位址即將連接。",
+          inqTitle: "合作與洽詢",
+          inqSub: "歡迎與 Vignette Studio 聯繫商務合作、應用聯動或媒體採訪。",
+          inqTypePartner: "商務合作",
+          inqTypeAds: "廣告與行銷",
+          inqTypeOther: "媒體與其他",
+          inqNameLabel: "姓名 / 公司名稱",
+          inqNamePh: "請輸入姓名或公司名稱",
+          inqEmailLabel: "回覆用電子郵件",
+          inqEmailPh: "name@company.com",
+          inqBodyLabel: "洽詢內容",
+          inqBodyPh: "請簡述您的合作提案或洽詢事項。",
+          inqFileLabel: "附加圖片・檔案（選填）",
+          inqFileHint: "附加圖片或提案檔案",
+          inqFileLimit: "上限 10MB",
+          inqSendMail: "送出洽詢",
+          inqCopyDraft: "複製內容",
+          toastInqNeedBody: "請先輸入洽詢內容。",
+          toastInqCopied: "已複製洽詢內容與收件信箱。",
+          toastInqFileTooLarge: "附件大小不得超過 10MB。",
+          toastInqSent: "已成功送出您的洽詢。"
         },
         "zh-CN": {
-          heroLine1: "从微小灵感到，",
-          heroLine2: "屏幕里的现实。",
-          heroSub: "从想象出发，享受将其亲手实现的挑战。",
+          heroLine1: "从灵感到",
+          heroLine2: "实现。",
+          heroSub: "将想象化为掌中现实",
           bbName: "BlockBomb",
           bbCat: "策略方块消除益智",
           bbDesc: "在棋盘上展开的策略爆破！摆放方块触发连击，挑战最高分数。",
@@ -990,12 +1619,32 @@
           inDev: "开发中",
           toastCopied: "已复制邮箱地址。",
           toastStorePending: "商店链接准备中。",
-          toastLinkyWebPending: "Linky 网页地址即将接入。"
+          toastLinkyWebPending: "Linky 网页地址即将接入。",
+          inqTitle: "合作与咨询",
+          inqSub: "欢迎与 Vignette Studio 联系商务合作、应用联动或媒体采访。",
+          inqTypePartner: "商务合作",
+          inqTypeAds: "广告与营销",
+          inqTypeOther: "媒体与其他",
+          inqNameLabel: "姓名 / 公司名称",
+          inqNamePh: "请输入姓名或公司名称",
+          inqEmailLabel: "回复邮箱",
+          inqEmailPh: "name@company.com",
+          inqBodyLabel: "咨询内容",
+          inqBodyPh: "请简述您的合作提案或咨询事项。",
+          inqFileLabel: "附加图片・文件（选填）",
+          inqFileHint: "附加图片或提案文件",
+          inqFileLimit: "最大 10MB",
+          inqSendMail: "发送咨询",
+          inqCopyDraft: "复制内容",
+          toastInqNeedBody: "请先输入咨询内容。",
+          toastInqCopied: "已复制咨询内容和收件邮箱。",
+          toastInqFileTooLarge: "附件大小不能超过 10MB。",
+          toastInqSent: "您的咨询已成功发送。"
         },
         es: {
-          heroLine1: "De una pequeña idea,",
-          heroLine2: "hasta tu pantalla.",
-          heroSub: "Partimos de la imaginación y disfrutamos el reto de hacerlo realidad.",
+          heroLine1: "De la idea ",
+          heroLine2: "a la realidad.",
+          heroSub: "La imaginación, hecha realidad en tus manos.",
           bbName: "BlockBomb",
           bbCat: "Puzle estratégico de bloques",
           bbDesc: "¡Explosiones estratégicas sobre el tablero! Coloca bloques, encadena combos y supera tu récord.",
@@ -1016,7 +1665,27 @@
           inDev: "En dev",
           toastCopied: "Correo copiado.",
           toastStorePending: "Enlace de tienda próximamente.",
-          toastLinkyWebPending: "La web de Linky se conectará pronto."
+          toastLinkyWebPending: "La web de Linky se conectará pronto.",
+          inqTitle: "Alianzas y Contacto",
+          inqSub: "Escríbenos para colaboraciones, alianzas comerciales o prensa con Vignette Studio.",
+          inqTypePartner: "Alianzas",
+          inqTypeAds: "Publicidad",
+          inqTypeOther: "Prensa y Otros",
+          inqNameLabel: "Nombre / Empresa",
+          inqNamePh: "Tu nombre o empresa",
+          inqEmailLabel: "Correo de respuesta",
+          inqEmailPh: "name@company.com",
+          inqBodyLabel: "Mensaje",
+          inqBodyPh: "Cuéntanos brevemente tu propuesta o consulta.",
+          inqFileLabel: "Adjuntar imagen o archivo (Opcional)",
+          inqFileHint: "Adjuntar imagen o documento",
+          inqFileLimit: "Máx. 10MB",
+          inqSendMail: "Enviar consulta",
+          inqCopyDraft: "Copiar texto",
+          toastInqNeedBody: "Escribe un breve mensaje primero.",
+          toastInqCopied: "Borrador y correo destinatario copiados.",
+          toastInqFileTooLarge: "El archivo no puede superar los 10MB.",
+          toastInqSent: "Tu consulta ha sido enviada."
         }
       };
 
@@ -1081,6 +1750,12 @@
               el.textContent = dict[key];
             }
           });
+          document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+            const key = el.getAttribute("data-i18n-placeholder");
+            if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+              el.setAttribute("placeholder", dict[key]);
+            }
+          });
         };
 
         if (animate) {
@@ -1132,9 +1807,233 @@
         });
       }
 
+      const inquiryTrigger = document.getElementById("studioContactTrigger");
+      const inquiryBackdrop = document.getElementById("inquiryModalBackdrop");
+      const inquiryCloseBtn = document.getElementById("inquiryCloseBtn");
+      const inquiryTypeChips = document.querySelectorAll(".inquiry-type-chip");
+      const inquiryForm = document.getElementById("inquiryForm");
+      const inquiryCopyBtn = document.getElementById("inquiryCopyBtn");
+      const inqNameEl = document.getElementById("inqName");
+      const inqEmailEl = document.getElementById("inqEmail");
+      const inqBodyEl = document.getElementById("inqBody");
+      const inqHiddenSubject = document.getElementById("inqHiddenSubject");
+      const inqHiddenNext = document.getElementById("inqHiddenNext");
+      const inqHiddenCategory = document.getElementById("inqHiddenCategory");
+      const inqDropzone = document.getElementById("inqDropzone");
+      const inqFileInput = document.getElementById("inqFile");
+      const inqFileEmpty = document.getElementById("inqFileEmpty");
+      const inqFileChip = document.getElementById("inqFileChip");
+      const inqFileThumb = document.getElementById("inqFileThumb");
+      const inqFileName = document.getElementById("inqFileName");
+      const inqFileSize = document.getElementById("inqFileSize");
+      const inqFileRemove = document.getElementById("inqFileRemove");
+      const MAX_FILE_BYTES = 10 * 1024 * 1024;
+      let selectedInquiryType = "partnership";
+      let previewObjectUrl = null;
+
+      function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      function clearAttachment() {
+        if (previewObjectUrl) {
+          URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl = null;
+        }
+        if (inqFileInput) inqFileInput.value = "";
+        if (inqFileThumb) inqFileThumb.innerHTML = "";
+        if (inqFileChip) inqFileChip.hidden = true;
+        if (inqFileEmpty) inqFileEmpty.hidden = false;
+      }
+
+      function renderAttachment(file) {
+        if (!file) {
+          clearAttachment();
+          return;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+          showToast(COPY[currentLang].toastInqFileTooLarge);
+          clearAttachment();
+          return;
+        }
+        if (previewObjectUrl) {
+          URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl = null;
+        }
+        if (inqFileThumb) {
+          inqFileThumb.innerHTML = "";
+          if (file.type && file.type.indexOf("image/") === 0) {
+            previewObjectUrl = URL.createObjectURL(file);
+            const img = document.createElement("img");
+            img.src = previewObjectUrl;
+            img.alt = file.name;
+            inqFileThumb.appendChild(img);
+          } else {
+            inqFileThumb.innerHTML =
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>' +
+              '<polyline points="14 2 14 8 20 8"></polyline></svg>';
+          }
+        }
+        if (inqFileName) inqFileName.textContent = file.name;
+        if (inqFileSize) inqFileSize.textContent = formatFileSize(file.size);
+        if (inqFileEmpty) inqFileEmpty.hidden = true;
+        if (inqFileChip) inqFileChip.hidden = false;
+      }
+
+      if (inqDropzone && inqFileInput) {
+        inqDropzone.addEventListener("click", function (e) {
+          if (e.target && e.target.closest("#inqFileRemove")) return;
+          inqFileInput.click();
+        });
+        inqDropzone.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inqFileInput.click();
+          }
+        });
+        inqDropzone.addEventListener("dragover", function (e) {
+          e.preventDefault();
+          inqDropzone.classList.add("is-dragover");
+        });
+        inqDropzone.addEventListener("dragleave", function () {
+          inqDropzone.classList.remove("is-dragover");
+        });
+        inqDropzone.addEventListener("drop", function (e) {
+          e.preventDefault();
+          inqDropzone.classList.remove("is-dragover");
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files.length > 0) {
+            try {
+              const dt = new DataTransfer();
+              dt.items.add(files[0]);
+              inqFileInput.files = dt.files;
+            } catch (_) {}
+            renderAttachment(files[0]);
+          }
+        });
+        inqFileInput.addEventListener("change", function () {
+          const file = inqFileInput.files && inqFileInput.files[0];
+          renderAttachment(file || null);
+        });
+      }
+
+      if (inqFileRemove) {
+        inqFileRemove.addEventListener("click", function (e) {
+          e.stopPropagation();
+          clearAttachment();
+        });
+      }
+
+      function openInquiryModal() {
+        if (!inquiryBackdrop) return;
+        inquiryBackdrop.hidden = false;
+        window.requestAnimationFrame(function () {
+          inquiryBackdrop.classList.add("is-open");
+        });
+      }
+
+      function closeInquiryModal() {
+        if (!inquiryBackdrop) return;
+        inquiryBackdrop.classList.remove("is-open");
+        window.setTimeout(function () {
+          if (!inquiryBackdrop.classList.contains("is-open")) {
+            inquiryBackdrop.hidden = true;
+          }
+        }, 250);
+      }
+
+      function buildInquiryPayload() {
+        const dict = COPY[currentLang];
+        const typeLabelMap = {
+          partnership: dict.inqTypePartner,
+          marketing: dict.inqTypeAds,
+          other: dict.inqTypeOther
+        };
+        const category = typeLabelMap[selectedInquiryType] || dict.inqTypePartner;
+        const sender = (inqNameEl && inqNameEl.value || "").trim() || "-";
+        const replyEmail = (inqEmailEl && inqEmailEl.value || "").trim() || "-";
+        const bodyText = (inqBodyEl && inqBodyEl.value || "").trim();
+        const subject = "[Vignette Studio / " + category + "] " + sender;
+        const body =
+          "[" + category + "]\n" +
+          dict.inqNameLabel + ": " + sender + "\n" +
+          dict.inqEmailLabel + ": " + replyEmail + "\n\n" +
+          bodyText;
+        return { category: category, subject: subject, body: body, bodyText: bodyText };
+      }
+
+      if (inquiryTrigger) {
+        inquiryTrigger.addEventListener("click", openInquiryModal);
+      }
+      if (inquiryCloseBtn) {
+        inquiryCloseBtn.addEventListener("click", closeInquiryModal);
+      }
+      if (inquiryBackdrop) {
+        inquiryBackdrop.addEventListener("click", function (e) {
+          if (e.target === inquiryBackdrop) closeInquiryModal();
+        });
+      }
+      inquiryTypeChips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          selectedInquiryType = chip.getAttribute("data-inq-type") || "partnership";
+          inquiryTypeChips.forEach(function (c) {
+            c.classList.toggle("is-active", c === chip);
+          });
+        });
+      });
+
+      if (inquiryForm) {
+        inquiryForm.addEventListener("submit", function (e) {
+          const payload = buildInquiryPayload();
+          if (!payload.bodyText) {
+            e.preventDefault();
+            showToast(COPY[currentLang].toastInqNeedBody);
+            if (inqBodyEl) inqBodyEl.focus();
+            return;
+          }
+          if (inqHiddenSubject) inqHiddenSubject.value = payload.subject;
+          if (inqHiddenCategory) inqHiddenCategory.value = payload.category;
+          if (inqHiddenNext) {
+            const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+            inqHiddenNext.value = isHttp
+              ? window.location.origin + window.location.pathname + "?sent=1"
+              : "https://vignettestudio.github.io/?sent=1";
+          }
+        });
+      }
+
+      if (inquiryCopyBtn) {
+        inquiryCopyBtn.addEventListener("click", function () {
+          const payload = buildInquiryPayload();
+          if (!payload.bodyText) {
+            showToast(COPY[currentLang].toastInqNeedBody);
+            if (inqBodyEl) inqBodyEl.focus();
+            return;
+          }
+          const fullText = "To: " + EMAIL + "\nSubject: " + payload.subject + "\n\n" + payload.body;
+          const msg = COPY[currentLang].toastInqCopied;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(fullText).then(
+              function () { showToast(msg); },
+              function () { copyFallback(fullText); showToast(msg); }
+            );
+          } else {
+            copyFallback(fullText);
+            showToast(msg);
+          }
+        });
+      }
+
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && backdrop && backdrop.classList.contains("is-open")) {
-          closeSheet();
+        if (e.key === "Escape") {
+          if (inquiryBackdrop && inquiryBackdrop.classList.contains("is-open")) {
+            closeInquiryModal();
+          } else if (backdrop && backdrop.classList.contains("is-open")) {
+            closeSheet();
+          }
         }
       });
 
@@ -1182,6 +2081,16 @@
         saved = localStorage.getItem("vignette_studio_lang");
       } catch (_) {}
       setLanguage(saved && COPY[saved] ? saved : "ko", false);
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("sent") === "1") {
+          showToast(COPY[currentLang].toastInqSent);
+          params.delete("sent");
+          const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+          window.history.replaceState({}, "", cleanUrl);
+        }
+      } catch (_) {}
     })();
   </script>
 </body>
