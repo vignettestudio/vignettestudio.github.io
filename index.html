@@ -262,7 +262,7 @@
       color: #f8fafc;
       opacity: 0;
       will-change: opacity, filter, transform;
-      animation: softLineFadeIn 1.8s var(--ease-silk) 1.05s forwards;
+      animation: softLineFadeIn 1.75s var(--ease-silk) 0.2s forwards;
     }
 
     .hero-title-line1 {
@@ -297,7 +297,7 @@
       flex-shrink: 0;
       pointer-events: none;
       transition: opacity 0.25s var(--ease);
-      animation: signatureUnlock 0.01s linear 3.1s forwards;
+      animation: signatureUnlock 0.01s linear 2.15s forwards;
     }
 
     .hero-signature:focus-visible {
@@ -313,7 +313,7 @@
       background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.14) 0%, rgba(196, 181, 253, 0.06) 45%, transparent 74%);
       pointer-events: none;
       opacity: 0;
-      animation: vignetteGlowSoft 1.8s var(--ease-silk) 2.35s forwards;
+      animation: vignetteGlowSoft 1.65s var(--ease-silk) 1.35s forwards;
     }
 
     .hero-signature-line {
@@ -323,7 +323,7 @@
       background: linear-gradient(90deg, rgba(186, 230, 253, 0.15), rgba(196, 181, 253, 0.8));
       opacity: 0;
       will-change: opacity, transform;
-      animation: vignetteLineDraw 1.35s var(--ease-silk) 2.25s forwards;
+      animation: vignetteLineDraw 1.25s var(--ease-silk) 1.25s forwards;
     }
 
     .hero-signature-text {
@@ -336,7 +336,7 @@
       opacity: 0;
       will-change: opacity, filter, transform;
       transition: color 0.2s ease;
-      animation: vignetteSignatureFade 1.65s var(--ease-silk) 2.4s forwards;
+      animation: vignetteSignatureFade 1.55s var(--ease-silk) 1.4s forwards;
     }
 
     .hero-signature:hover .hero-signature-text {
@@ -1090,12 +1090,9 @@
   <main class="container">
     <section class="hero">
       <div class="hero-copy">
-        <p class="hero-sub" data-i18n="heroSub">
-          상상을 손안의 현실로
-        </p>
         <div class="hero-headline-row">
           <h1 class="hero-title">
-            <span class="hero-title-line1" data-i18n="heroLine1">아이디어에서 </span><span class="hero-title-accent" data-i18n="heroLine2">실현까지.</span>
+            <span class="hero-title-line1" data-i18n="heroLine1">아이디어를 </span><span class="hero-title-accent" data-i18n="heroLine2">세상으로.</span>
           </h1>
           <button type="button" id="studioContactTrigger" class="hero-signature" aria-haspopup="dialog" aria-controls="inquiryModalBackdrop">
             <span class="hero-signature-line" aria-hidden="true"></span>
@@ -1404,8 +1401,8 @@
 
       const COPY = {
         ko: {
-          heroLine1: "아이디어에서 ",
-          heroLine2: "실현까지.",
+          heroLine1: "아이디어를 ",
+          heroLine2: "세상으로.",
           heroSub: "상상을 손안의 현실로",
           bbName: "BlockBomb",
           bbCat: "전략 블록 폭발 퍼즐",
@@ -1450,8 +1447,8 @@
           toastInqSent: "문의가 정상적으로 접수되었습니다."
         },
         en: {
-          heroLine1: "From idea ",
-          heroLine2: "to reality.",
+          heroLine1: "Ideas, ",
+          heroLine2: "into the world.",
           heroSub: "Imagination, brought into your hands.",
           bbName: "BlockBomb",
           bbCat: "Strategic Block-Blast Puzzle",
@@ -1496,8 +1493,8 @@
           toastInqSent: "Your inquiry has been sent."
         },
         ja: {
-          heroLine1: "アイデアから",
-          heroLine2: "実現まで。",
+          heroLine1: "アイデアを、",
+          heroLine2: "世界へ。",
           heroSub: "想像を、手のひらの現実へ",
           bbName: "BlockBomb",
           bbCat: "戦略ブロック爆発パズル",
@@ -1542,8 +1539,8 @@
           toastInqSent: "お問い合わせを送信しました。"
         },
         "zh-TW": {
-          heroLine1: "從靈感到",
-          heroLine2: "實現。",
+          heroLine1: "讓靈感，",
+          heroLine2: "走向世界。",
           heroSub: "將想像化為掌中現實",
           bbName: "BlockBomb",
           bbCat: "策略方塊消除益智",
@@ -1588,8 +1585,8 @@
           toastInqSent: "已成功送出您的洽詢。"
         },
         "zh-CN": {
-          heroLine1: "从灵感到",
-          heroLine2: "实现。",
+          heroLine1: "让灵感，",
+          heroLine2: "走向世界。",
           heroSub: "将想象化为掌中现实",
           bbName: "BlockBomb",
           bbCat: "策略方块消除益智",
@@ -1634,8 +1631,8 @@
           toastInqSent: "您的咨询已成功发送。"
         },
         es: {
-          heroLine1: "De la idea ",
-          heroLine2: "a la realidad.",
+          heroLine1: "Ideas, ",
+          heroLine2: "hacia el mundo.",
           heroSub: "La imaginación, hecha realidad en tus manos.",
           bbName: "BlockBomb",
           bbCat: "Puzle estratégico de bloques",
