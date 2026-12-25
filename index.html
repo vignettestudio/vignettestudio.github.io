@@ -171,27 +171,24 @@
       justify-content: center;
     }
 
-    /* Refined Editorial Hero (Optical Vignette Focus-In + Balanced Signature) */
-    @keyframes vignetteTextFocus {
+    /* Refined Editorial Hero (3-Stage Silky Vignette Fade-In) */
+    @keyframes softLineFadeIn {
       0% {
         opacity: 0;
-        filter: blur(13px);
-        transform: scale(1.018);
-      }
-      50% {
-        opacity: 0.72;
+        filter: blur(5px);
+        transform: translate3d(0, 6px, 0);
       }
       100% {
         opacity: 1;
         filter: blur(0);
-        transform: scale(1);
+        transform: translate3d(0, 0, 0);
       }
     }
 
     @keyframes vignetteLineDraw {
       0% {
         opacity: 0;
-        transform: scaleX(0);
+        transform: scaleX(0.2);
       }
       100% {
         opacity: 1;
@@ -199,35 +196,30 @@
       }
     }
 
-    @keyframes vignetteSignatureFocus {
+    @keyframes vignetteSignatureFade {
       0% {
         opacity: 0;
-        filter: blur(10px);
-        letter-spacing: 0.07em;
+        filter: blur(4px);
+        transform: translate3d(-4px, 0, 0);
       }
       100% {
         opacity: 1;
         filter: blur(0);
-        letter-spacing: -0.015em;
+        transform: translate3d(0, 0, 0);
       }
     }
 
-    @keyframes vignetteGlowPulse {
+    @keyframes vignetteGlowSoft {
       0% {
         opacity: 0;
-        transform: scale(0.75);
-      }
-      55% {
-        opacity: 0.85;
-        transform: scale(1.04);
       }
       100% {
-        opacity: 0.42;
-        transform: scale(1);
+        opacity: 0.4;
       }
     }
 
     .hero {
+      --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -239,6 +231,7 @@
       width: 100%;
     }
 
+    /* 1단계: 윗줄 한 번에 부드럽게 */
     .hero-sub {
       margin-bottom: 14px;
       font-size: clamp(14px, 1.45vw, 15.5px);
@@ -249,7 +242,7 @@
       word-break: keep-all;
       opacity: 0;
       will-change: opacity, filter, transform;
-      animation: vignetteTextFocus 1.35s var(--ease) 0.15s forwards;
+      animation: softLineFadeIn 1.65s var(--ease-silk) 0.2s forwards;
     }
 
     .hero-headline-row {
@@ -259,6 +252,7 @@
       gap: 10px 26px;
     }
 
+    /* 2단계: 아랫줄 전체가 한 번에 부드럽게 */
     .hero-title {
       font-size: clamp(2.1rem, 4.6vw, 3.25rem);
       font-weight: 800;
@@ -266,13 +260,13 @@
       line-height: 1.18;
       word-break: keep-all;
       color: #f8fafc;
+      opacity: 0;
+      will-change: opacity, filter, transform;
+      animation: softLineFadeIn 1.8s var(--ease-silk) 1.05s forwards;
     }
 
     .hero-title-line1 {
       display: inline;
-      opacity: 0;
-      will-change: opacity, filter, transform;
-      animation: vignetteTextFocus 1.45s var(--ease) 0.7s forwards;
     }
 
     .hero-title-accent {
@@ -281,9 +275,6 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      opacity: 0;
-      will-change: opacity, filter, transform;
-      animation: vignetteTextFocus 1.5s var(--ease) 1.2s forwards;
     }
 
     @keyframes signatureUnlock {
@@ -295,6 +286,7 @@
       }
     }
 
+    /* 3단계: 마지막에 우측 스튜디오 이름이 차분하게 등장 */
     .hero-signature {
       position: relative;
       display: inline-flex;
@@ -305,7 +297,7 @@
       flex-shrink: 0;
       pointer-events: none;
       transition: opacity 0.25s var(--ease);
-      animation: signatureUnlock 0.01s linear 2.4s forwards;
+      animation: signatureUnlock 0.01s linear 3.1s forwards;
     }
 
     .hero-signature:focus-visible {
@@ -321,7 +313,7 @@
       background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.14) 0%, rgba(196, 181, 253, 0.06) 45%, transparent 74%);
       pointer-events: none;
       opacity: 0;
-      animation: vignetteGlowPulse 1.8s var(--ease) 1.95s forwards;
+      animation: vignetteGlowSoft 1.8s var(--ease-silk) 2.35s forwards;
     }
 
     .hero-signature-line {
@@ -330,7 +322,8 @@
       transform-origin: left center;
       background: linear-gradient(90deg, rgba(186, 230, 253, 0.15), rgba(196, 181, 253, 0.8));
       opacity: 0;
-      animation: vignetteLineDraw 0.95s var(--ease) 1.9s forwards;
+      will-change: opacity, transform;
+      animation: vignetteLineDraw 1.35s var(--ease-silk) 2.25s forwards;
     }
 
     .hero-signature-text {
@@ -341,9 +334,9 @@
       color: #e2e8f0;
       white-space: nowrap;
       opacity: 0;
-      will-change: opacity, filter, letter-spacing;
+      will-change: opacity, filter, transform;
       transition: color 0.2s ease;
-      animation: vignetteSignatureFocus 1.55s var(--ease) 2.15s forwards;
+      animation: vignetteSignatureFade 1.65s var(--ease-silk) 2.4s forwards;
     }
 
     .hero-signature:hover .hero-signature-text {
@@ -352,8 +345,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .hero-sub,
-      .hero-title-line1,
-      .hero-title-accent,
+      .hero-title,
       .hero-signature::before,
       .hero-signature-line,
       .hero-signature,
