@@ -450,37 +450,61 @@
       color: var(--text-muted);
     }
 
-    .web-link {
+    /* Top-right Quick Links: [YouTube Icon] -> [Web Icon] */
+    .card-links {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 28px;
-      padding: 0 12px;
+      width: 32px;
+      height: 32px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      font-size: 11.5px;
-      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.095);
       color: #cbd5e1;
-      white-space: nowrap;
       flex-shrink: 0;
-      transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+      transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
     }
 
-    .web-link:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.24);
+    .icon-link svg {
+      flex-shrink: 0;
+      opacity: 0.85;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease);
+    }
+
+    .icon-link:hover {
+      background: rgba(255, 255, 255, 0.095);
+      border-color: rgba(255, 255, 255, 0.25);
       color: #ffffff;
+      transform: translateY(-1px);
     }
 
-    .web-link svg {
-      opacity: 0.7;
-      transition: transform 0.2s var(--ease), opacity 0.2s ease;
-    }
-
-    .web-link:hover svg {
+    .icon-link:hover svg {
       opacity: 1;
-      transform: translate(1px, -1px);
+    }
+
+    .icon-link--yt:hover {
+      background: rgba(255, 78, 69, 0.12);
+      border-color: rgba(255, 107, 107, 0.42);
+      color: #ff6b6b;
+    }
+
+    .icon-link--web:hover {
+      background: rgba(56, 189, 248, 0.11);
+      border-color: rgba(186, 230, 253, 0.4);
+      color: #e0f2fe;
+    }
+
+    .icon-link:focus-visible {
+      outline: 1px solid rgba(186, 230, 253, 0.55);
+      outline-offset: 2px;
     }
 
     .app-desc {
@@ -1080,7 +1104,7 @@
           <path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
         </svg>
         <span id="langTriggerLabel">한국어</span>
-        <svg class="chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-linejoin="round" aria-hidden="true">
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>
@@ -1105,7 +1129,7 @@
     <div class="hero-divider" aria-hidden="true"></div>
 
     <section class="apps-grid" aria-label="Applications">
-      <!-- 01. BlockBomb -->
+      <!-- 01. BlockBomb (No YouTube / Web URL) -->
       <article class="app-card">
         <div class="card-top">
           <div class="app-identity">
@@ -1152,9 +1176,20 @@
               <span class="app-sub" data-i18n="blCat">블러 일상 기록 &amp; 프라이빗 포토카드</span>
             </div>
           </div>
-          <a href="https://blurby.web.app/" target="_blank" rel="noopener noreferrer" class="web-link">
-            <span data-i18n="webPage">Web</span>
-          </a>
+          <div class="card-links">
+            <a href="https://www.youtube.com/@Teamblurby" target="_blank" rel="noopener noreferrer" class="icon-link icon-link--yt" data-i18n-title="youtubeChannel" title="YouTube" aria-label="Blurby YouTube">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.6 15.6V8.4L15.84 12 9.6 15.6z" />
+              </svg>
+            </a>
+            <a href="https://blurby.web.app/" target="_blank" rel="noopener noreferrer" class="icon-link icon-link--web" data-i18n-title="webPage" title="Web" aria-label="Blurby Web">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8" />
+                <path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
+              </svg>
+            </a>
+          </div>
         </div>
 
         <p class="app-desc" data-i18n="blDesc">
@@ -1176,7 +1211,6 @@
             <span class="dev-tag" data-i18n="inDev">개발 중</span>
           </button>
         </div>
-
       </article>
 
       <!-- 03. Linky -->
@@ -1191,9 +1225,20 @@
               <span class="app-sub" data-i18n="lkCat">프라이빗 메신저 &amp; 공유 캘린더</span>
             </div>
           </div>
-          <a href="https://linkycrew.web.app" target="_blank" rel="noopener noreferrer" class="web-link">
-            <span data-i18n="webPage">Web</span>
-          </a>
+          <div class="card-links">
+            <a href="https://www.youtube.com/@Linkycrew" target="_blank" rel="noopener noreferrer" class="icon-link icon-link--yt" data-i18n-title="youtubeChannel" title="YouTube" aria-label="Linky YouTube">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.6 15.6V8.4L15.84 12 9.6 15.6z" />
+              </svg>
+            </a>
+            <a href="https://linkycrew.web.app" target="_blank" rel="noopener noreferrer" class="icon-link icon-link--web" data-i18n-title="webPage" title="Web" aria-label="Linky Web">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8" />
+                <path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
+              </svg>
+            </a>
+          </div>
         </div>
 
         <p class="app-desc" data-i18n="lkDesc">
@@ -1229,9 +1274,20 @@
               <span class="app-sub" data-i18n="raCat">올인원 네온 아케이드 게임홀</span>
             </div>
           </div>
-          <a href="https://retroavenue.web.app/" target="_blank" rel="noopener noreferrer" class="web-link">
-            <span data-i18n="webPage">Web</span>
-          </a>
+          <div class="card-links">
+            <a href="https://www.youtube.com/@retroavenuecrew" target="_blank" rel="noopener noreferrer" class="icon-link icon-link--yt" data-i18n-title="youtubeChannel" title="YouTube" aria-label="Retro Avenue YouTube">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.6 15.6V8.4L15.84 12 9.6 15.6z" />
+              </svg>
+            </a>
+            <a href="https://retroavenue.web.app/" target="_blank" rel="noopener noreferrer" class="icon-link icon-link--web" data-i18n-title="webPage" title="Web" aria-label="Retro Avenue Web">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8" />
+                <path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
+              </svg>
+            </a>
+          </div>
         </div>
 
         <p class="app-desc" data-i18n="raDesc">
@@ -1413,7 +1469,8 @@
           raName: "Retro Avenue",
           raCat: "올인원 네온 아케이드 게임홀",
           raDesc: "농구·사격·당구·360° 디펜스까지! 한 손으로 즐기는 네온 오락실 아케이드 & 실시간 랭킹전",
-          webPage: "Web",
+          webPage: "웹사이트",
+          youtubeChannel: "유튜브 공식 채널",
           terms: "이용약관",
           privacy: "개인정보처리방침",
           copy: "복사",
@@ -1459,7 +1516,8 @@
           raName: "Retro Avenue",
           raCat: "All-in-One Neon Arcade Hall",
           raDesc: "Basketball, shooting, billiards, and 360° defense! One-handed neon arcade action with live rankings.",
-          webPage: "Web",
+          webPage: "Website",
+          youtubeChannel: "Official YouTube",
           terms: "Terms",
           privacy: "Privacy",
           copy: "Copy",
@@ -1505,7 +1563,8 @@
           raName: "Retro Avenue",
           raCat: "オールインワン・ネオンアーケード",
           raDesc: "バスケ・射撃・ビリヤード・360°ディフェンスまで！片手で楽しむネオンゲームセンター＆リアルタイムランキング戦。",
-          webPage: "Web",
+          webPage: "Webサイト",
+          youtubeChannel: "公式YouTube",
           terms: "利用規約",
           privacy: "プライバシー",
           copy: "コピー",
@@ -1551,7 +1610,8 @@
           raName: "Retro Avenue",
           raCat: "全方位霓虹街機遊樂場",
           raDesc: "籃球、射擊、撞球到 360° 防守！單手暢玩的霓虹街機廳與即時排行榜對戰。",
-          webPage: "網頁",
+          webPage: "官方網站",
+          youtubeChannel: "官方 YouTube",
           terms: "服務條款",
           privacy: "隱私權政策",
           copy: "複製",
@@ -1597,7 +1657,8 @@
           raName: "Retro Avenue",
           raCat: "全能霓虹街机游戏厅",
           raDesc: "篮球、射击、台球到 360° 防守！单手畅玩的霓虹街机厅与实时排行榜对战。",
-          webPage: "网页",
+          webPage: "官方网站",
+          youtubeChannel: "官方 YouTube",
           terms: "条款",
           privacy: "隐私政策",
           copy: "复制",
@@ -1643,7 +1704,8 @@
           raName: "Retro Avenue",
           raCat: "Salón arcade neón todo en uno",
           raDesc: "¡Baloncesto, tiro, billar y defensa 360°! Arcade neón con una mano y clasificación en tiempo real.",
-          webPage: "Web",
+          webPage: "Sitio web",
+          youtubeChannel: "YouTube oficial",
           terms: "Términos",
           privacy: "Privacidad",
           copy: "Copiar",
@@ -1740,6 +1802,12 @@
             const key = el.getAttribute("data-i18n-placeholder");
             if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
               el.setAttribute("placeholder", dict[key]);
+            }
+          });
+          document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
+            const key = el.getAttribute("data-i18n-title");
+            if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+              el.setAttribute("title", dict[key]);
             }
           });
         };
